@@ -1,82 +1,59 @@
-﻿# AeroRoute AI
+<h1 align="center">AeroRoute AI</h1>
+<p align="center"><strong>Compare drone delivery routes by energy, flight time and obstacle clearance in a 3D city.</strong></p>
 
-AeroRoute AI is a local simulator for comparing drone delivery routes in a synthetic city. Students and researchers can investigate how payload, wind and battery reserve affect the trade-off between energy, travel time and obstacle clearance. Use it for coursework, algorithm comparisons and delivery scenario experiments.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white" alt="Python 3.14">
+  <img src="https://img.shields.io/badge/FastAPI-0.169-00796B?logo=fastapi&logoColor=white" alt="FastAPI 0.169">
+  <img src="https://img.shields.io/badge/React-18-20232A?logo=react" alt="React 18">
+  <img src="https://img.shields.io/badge/Three.js-r169-222222?logo=threedotjs" alt="Three.js r169">
+  <img src="https://img.shields.io/badge/pymoo-NSGA--II-6545A4" alt="NSGA-II with pymoo">
+</p>
 
-**Simulation only. Never use these estimates for real flight planning or hardware control.**
+<p align="center">
+  <a href="https://github.com/haitikgadhiya/AeroRoute-AI">Repository</a> ·
+  <a href="#screenshots-and-local-demo">Screenshots</a> ·
+  <a href="#installation-and-configuration">Run locally</a> ·
+  <a href="#api-reference">API reference</a>
+</p>
 
-## Run locally
+**Contents**
 
-Use Python 3.14, Node.js 24 with npm, and a WebGL-capable browser. Start both terminals in the repository root. The commands below use Windows PowerShell.
+[Overview](#project-overview) · [Features](#key-features) · [Stack](#technology-stack) · [Architecture](#system-architecture-and-workflow) · [Structure](#project-structure) · [Demo](#screenshots-and-local-demo) · [Setup](#installation-and-configuration) · [Technical documentation](#technical-documentation) · [Future scope and credits](#future-scope-and-credits)
 
-**Terminal 1 · API**
+## Project overview
 
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
-```
+A short route across a city can require a steep climb, pass too close to buildings or leave too little battery for the required reserve. AeroRoute AI lets students, researchers and developers explore how those constraints change the choice of route.
 
-**Terminal 2 · dashboard**
+The simulator uses **NSGA-II**, a multi-objective evolutionary algorithm, to search for paths through a synthetic city. You can compare feasible paths against a simple climb–cruise–descend baseline, change the wind and measure how the same route performs before replanning. A fixed seed makes it easier to repeat an experiment while changing one input.
 
-```powershell
-cd frontend
-npm.cmd ci
-npm.cmd run dev -- --host 127.0.0.1
-```
+> **Simulation only.** Building heights are synthetic and the energy model is an estimate. Never use these results for real flight planning or hardware control.
 
-Open the [dashboard](http://127.0.0.1:5173), [API status](http://127.0.0.1:8001/api/health) or [Swagger UI](http://127.0.0.1:8001/docs). On subsequent runs skip environment creation and installation. There is no database, migration, account, cloud service or API key to provision.
+## Key features
 
-<details>
-<summary>Getting the source, macOS/Linux setup and configuration</summary>
-
-If you already have an extracted copy, open the directory containing both application folders. For a Git checkout replace the quoted placeholder with your repository URL. This distribution has no configured remote.
-
-```sh
-git clone "<repository-url>" AeroRoute-AI
-cd AeroRoute-AI
-```
-
-On macOS/Linux run the following from the project root with Python 3.14 available as python3.
-
-```sh
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
-```
-
-In another terminal run `cd frontend && npm ci && npm run dev -- --host 127.0.0.1`.
-
-The backend template documents that no variables are required. Vite reads `frontend/.env` at startup. To change the public API origin, copy `frontend/.env.example` to that path if absent and edit `VITE_API_BASE_URL` (default `http://127.0.0.1:8001`). Never put secrets in Vite variables. Restart dev or rebuild preview after changes. CORS allows localhost and 127.0.0.1 on ports 5173 and 4173. Keep both services local. The API has no authentication, quotas or durable job queue.
-
-</details>
-
-## Using the simulator
-
-1. Choose Urban Delivery, Long-Range Delivery, High-Wind Delivery or Custom. Edit pickup and delivery in metres east and north within ±250 m. Heights are measured upwards. The synthetic grid has 49 estimated buildings and one restricted volume.
-2. Adjust mass, payload, reserve, speed, altitude, clearance and wind. Direction means where wind comes **from**. Wind is uniform for each evaluation.
-3. Choose population, generations, intermediate waypoints and seed. Click **Optimize**. For a quick check try three generations. The API evaluates candidate routes and a climb–cruise–descend reference. A reference can fail the same constraints as other candidates.
-4. Compare energy, time and clearance in the chart. Weights rank feasible candidates after normalization. The list includes feasible final population members and may include the baseline. Some candidates may be dominated. Changing weights updates the balanced choice locally. The full job download retains the original server selection.
-5. Play, pause, step, reset or follow the drone. Playback interpolates by distance with three-second holds at each end. Live battery is an interpolation. The model estimates segment energy using induced power, drag and climb, without battery sag or gust dynamics.
-6. Use **Simulate changing wind** for a seeded change controlled by turbulence. Review the current route's evaluation, then **Replan** to compare with the previous route. Export the selected route, metrics CSV, mission summary or complete job JSON.
-
-## Technology
-
-| Area | Implementation |
+| Module | What you can do |
 |---|---|
-| Frontend | JavaScript, JSX, React 18, CSS, Vite 7, Three.js, React Three Fiber, Drei, Recharts, Lucide |
-| Backend | Python, FastAPI, Pydantic, Uvicorn, thread pool |
-| Optimization | pymoo NSGA-II evolutionary search, NumPy, SciPy, Shapely geometry, pyproj projection utility |
-| API | Axios, HTTP JSON, OpenAPI |
-| Storage | Process memory and local JSON files |
-| Development | npm, pip, pytest, HTTPX2, ESLint, Node test runner, Playwright Core with Chrome |
+| Mission editor | Start with Urban, Long-Range or High-Wind Delivery, or configure a custom mission. Set endpoints, payload, speed, battery reserve, altitude and clearance. |
+| Route search | Tune population, generations, waypoint count and seed. Track the background job and inspect how many candidates were rejected. |
+| Route comparison | Compare energy (Wh), time (s), distance (m) and clearance (m). Select a chart point or choose the lowest-energy, fastest, highest-clearance or balanced route. |
+| 3D playback | Inspect buildings and the restricted zone, switch between overview and follow cameras, pause, step or adjust playback speed. |
+| Weather experiments | Apply a seeded wind change, evaluate the current path under the new conditions and compare it with a replanned route. |
+| Exports | Download the full job, selected route or mission summary as JSON, or save metrics as CSV. |
 
-No trained model or external inference provider is involved.
+## Technology stack
 
-## Architecture
+| Category | Technology | Purpose |
+|---|---|---|
+| Frontend | React 18, JavaScript, CSS, Vite 7 | Mission controls, state and browser build |
+| Visualization | Three.js, React Three Fiber, Drei, Recharts, Lucide | City geometry, animation, interactive charts and icons |
+| API | Axios, FastAPI, Pydantic, Uvicorn | JSON requests, validation and local HTTP service |
+| Optimization | Python, pymoo, NumPy | NSGA-II search, vector calculations and route ranking |
+| Geometry | Shapely, pyproj | Obstacle checks and a coordinate projection utility |
+| Storage | Python dictionaries, JSON files | Active environments, job status and saved results |
+| Development | npm, pip, ESLint, pytest, HTTPX2, Node test runner, Playwright Core | Dependency management, linting, unit, API and browser checks |
+
+## System architecture and workflow
+
+React handles interaction and playback. FastAPI owns the city geometry and evaluates routes. A four-thread worker pool runs searches while the browser polls for progress.
 
 ```mermaid
 flowchart LR
@@ -92,48 +69,193 @@ flowchart LR
   Pool --> Files[Result JSON files]
 ```
 
+### From mission to result
+
+1. **Load the city.** The API creates 49 buildings and one restricted volume. The browser receives the geometry and an environment ID.
+2. **Search for routes.** Each intermediate waypoint has a lateral offset and an altitude. The solver evaluates energy, time and clearance while checking wind, airspeed, battery, altitude and collision constraints.
+3. **Rank feasible paths.** The API combines feasible candidates with the baseline when valid. Weights rank normalized objectives after the search. The list can include final population members outside the Pareto front.
+4. **Explore the result.** The browser can change the balanced choice locally. The full job JSON retains the original server selection. Playback interpolates distance and battery use and adds three-second pickup and delivery holds.
+
+<details>
+<summary>API request sequence and job lifecycle</summary>
+
 ```mermaid
 sequenceDiagram
-  participant B as Browser
-  participant A as API
+  participant B as Dashboard
+  participant A as FastAPI
   participant W as Worker
-  B->>A: Load synthetic environment
-  A-->>B: Environment ID and geometry
-  B->>A: Submit mission with ID
+  B->>A: Load demo city
+  A-->>B: Geometry and environment ID
+  B->>A: Submit mission
   A->>W: Queue search
-  A-->>B: 202 and job ID
-  loop Until done or failed
-    B->>A: Poll status
-    A-->>B: State and progress
+  A-->>B: HTTP 202 and job ID
+  par Background search
+    W->>W: Evaluate candidates and baseline
+    W->>A: Update shared job state
+  and Status checks
+    loop While queued or running
+      B->>A: Get job status
+      A-->>B: State and progress
+    end
   end
-  opt Successful job
-    W->>W: Save JSON and mark done
+  alt Job completed
     B->>A: Fetch result
-    A-->>B: Routes, baseline and stats
-    B->>A: Evaluate selected points with new wind
-    A-->>B: Metrics and constraint reasons
+    A-->>B: Routes, metrics and search statistics
+  else Job failed
+    A-->>B: Error in status response
   end
 ```
 
-### Data lifetime
+</details>
 
-One environment ID identifies geometry and internal Shapely obstacles. Multiple missions can reference it. Each job ID maps to state, progress, error and result. A completed result contains route points and metrics, a baseline, selection and search counts. A temporary file is atomically renamed to `backend/output/<job_id>.json`. Restarting clears both dictionaries. Saved files remain on disk and are not reloaded. Use one Uvicorn process so polling reaches the same memory.
+## Project structure
 
-## HTTP API
+```text
+AeroRoute-AI/
+├── backend/
+│   ├── app/
+│   │   ├── main.py             # API, synthetic city and job management
+│   │   ├── optimization/       # NSGA-II, objectives and baseline planner
+│   │   ├── simulation/         # Drone, energy, collision, weather and projection
+│   │   └── tests/              # Scientific core and API tests
+│   ├── .env.example
+│   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── main.jsx            # React entry point
+│   │   ├── App.jsx             # Mission state and orchestration
+│   │   ├── api/                # HTTP client and result validation
+│   │   ├── components/         # Controls, 3D scene and analytics
+│   │   ├── data/               # Mission presets
+│   │   ├── hooks/              # Simulation clock and job polling
+│   │   ├── styles/             # Responsive layout
+│   │   └── utils/              # Offline city, coordinates and playback
+│   ├── tests/                  # Unit and browser checks
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   └── vite.config.js
+├── docs/screenshots/
+├── .gitignore
+└── README.md
+```
 
-Send JSON bodies with `Content-Type: application/json`. All successful requests return 200 except submission (202). See [OpenAPI](http://127.0.0.1:8001/openapi.json) for defaults and limits.
+## Screenshots and local demo
 
-| Method | Path | Required input | Response |
+<table align="center">
+  <tr>
+    <th width="50%" align="center">Configure a mission</th>
+    <th width="50%" align="center">Compare optimized routes</th>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="./docs/screenshots/dashboard.png"><img src="./docs/screenshots/dashboard.png" alt="Mission settings beside the synthetic city and restricted volume" width="100%"></a></td>
+    <td width="50%" align="center"><a href="./docs/screenshots/results.png"><img src="./docs/screenshots/results.png" alt="Selected path and alternative routes alongside the energy and time chart" width="100%"></a></td>
+  </tr>
+  <tr>
+    <td align="center">Set delivery points, drone parameters and wind.</td>
+    <td align="center">Inspect the paths and compare their estimated costs.</td>
+  </tr>
+</table>
+
+**Try the example shown above.** After setup, open the [local dashboard](http://127.0.0.1:5173), choose **Urban Delivery**, set **Generations** to **3** and click **Optimize**. Select a route, click **Simulate changing wind**, then **Replan** to compare the two runs.
+
+## Installation and configuration
+
+### 1. Check prerequisites
+
+Use Git, Python 3.14, Node.js 24 with npm and a WebGL-capable browser. These runtime versions match the tested Windows setup. Google Chrome is required for the optional browser test. No database, migrations, cloud services or API keys are required.
+
+### 2. Clone the repository
+
+```sh
+git clone https://github.com/haitikgadhiya/AeroRoute-AI.git
+cd AeroRoute-AI
+```
+
+Open two terminals in this directory. Keep the API running in the first while you use the dashboard in the second.
+
+### 3. Install and start the API
+
+**Terminal 1 · Windows PowerShell**
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+**Terminal 1 · macOS or Linux**
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+If PowerShell blocks activation, skip that line and use `.\.venv\Scripts\python.exe` for both the pip and Uvicorn commands. Check [API health](http://127.0.0.1:8001/api/health) for `{"status":"ok"}`.
+
+### 4. Configure the dashboard
+
+The defaults work without an environment file. To change the API address, copy [frontend/.env.example](frontend/.env.example) to `frontend/.env` and edit the value before starting Vite.
+
+| Variable | Description | Example value |
+|---|---|---|
+| `VITE_API_BASE_URL` | Public API origin, without the `/api` path | `http://127.0.0.1:8001` |
+
+Vite embeds this value in browser code. Keep secrets out of it. Restart Vite or rebuild after changes. The backend reads no environment variables.
+
+### 5. Install and start the dashboard
+
+**Terminal 2 · Windows PowerShell**
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev -- --host 127.0.0.1
+```
+
+**Terminal 2 · macOS or Linux**
+
+```bash
+cd frontend
+npm ci
+npm run dev -- --host 127.0.0.1
+```
+
+### 6. Open the application
+
+| Service | Local URL |
+|---|---|
+| Dashboard | [127.0.0.1:5173](http://127.0.0.1:5173) |
+| API | [127.0.0.1:8001](http://127.0.0.1:8001) |
+| Interactive API documentation | [Swagger UI](http://127.0.0.1:8001/docs) |
+| Request schemas | [OpenAPI JSON](http://127.0.0.1:8001/openapi.json) |
+
+On later runs, activate the existing virtual environment and restart both services. Repeat dependency installation when the manifests change.
+
+## Technical documentation
+
+### API reference
+
+Send POST requests as JSON. Coordinates use local metres east, north and up, with horizontal bounds of ±250 m. Wind direction specifies where the wind comes from.
+
+| Method | Endpoint | Description | Authentication |
 |---|---|---|---|
-| GET | / | None | Service name, status and discovery links |
-| GET | /api/health | None | `{"status":"ok"}` |
-| POST | /api/environment/load | `{"demo":true}` or `{}` | environment_id, bounds, buildings, zones, defaults |
-| POST | /api/route/optimize | environment_id, start, goal | `{"job_id":"<uuid>"}` |
-| GET | /api/optimization/status/{job_id} | Job ID in path | state, progress (0–1), optional error |
-| GET | /api/optimization/result/{job_id} | Job ID in path | selected_route, routes, baseline, stats, reason and output metadata |
-| POST | /api/route/evaluate | environment_id, points (2–500 triples) | metrics with energy_wh, time_s, distance_m, clearance_m, feasible and reasons |
+| GET | `/` | Return service status and discovery links | None |
+| GET | `/api/health` | Check API availability | None |
+| POST | `/api/environment/load` | Send `{"demo":true}` to get geometry, defaults and an environment ID | None |
+| POST | `/api/route/optimize` | Submit `environment_id`, `start` and `goal`. Returns HTTP 202 with a job ID | None |
+| GET | `/api/optimization/status/{job_id}` | Read state, progress and any worker error | None |
+| GET | `/api/optimization/result/{job_id}` | Fetch candidates, selected route, baseline, statistics and output path | None |
+| POST | `/api/route/evaluate` | Send `environment_id` and 2–500 three-dimensional `points` for metrics and constraint violations | None |
 
-Start and goal accept [east, north] or [east, north, altitude]. Omitted altitude defaults to zero. Evaluation requires triples. Both operations accept optional drone and wind objects. Optimization also accepts nsga and weights. Omitted weights default to equal shares. When specifying a subset, missing objectives receive zero weight.
+The optimizer accepts two or three coordinates for each of `start` and `goal`, with altitude defaulting to zero. Both route operations accept optional `drone` and `wind` objects. Optimization also accepts `nsga` and `weights`. Omitting the entire weights object gives equal shares. Within a supplied object, omitted objectives receive zero weight.
 
 <details>
 <summary>Run a complete API example in PowerShell</summary>
@@ -166,71 +288,65 @@ A finished job reports `{"state":"done","progress":1.0}`. It can still have zero
 
 </details>
 
-## Source layout
+### Storage and security
 
-Generated dependencies, caches, local settings and build artifacts are omitted. Python packages include `__init__.py` markers.
+One environment ID identifies geometry and internal Shapely obstacles. Multiple missions can reference it. Each job ID maps to state, progress, error and result. A completed result contains route points and metrics, a baseline, selection and search counts. A temporary file is atomically renamed to `backend/output/<job_id>.json`. Restarting clears both dictionaries. Saved files remain on disk and are not reloaded. Use one Uvicorn process so polling reaches the same memory.
 
-```text
-.
-├── README.md
-├── .gitignore
-├── backend/
-│   ├── .env.example, .gitignore, requirements.txt
-│   ├── output/                         generated job JSON
-│   └── app/
-│       ├── main.py                     API, city generator and worker lifecycle
-│       ├── optimization/
-│       │   ├── nsga2_optimizer.py      search and ranking
-│       │   ├── objectives.py           constraints and aggregate costs
-│       │   └── path_planner.py         baseline
-│       ├── simulation/
-│       │   ├── collision.py, drone.py, energy.py
-│       │   └── environment.py, weather.py
-│       └── tests/test_api.py, test_core.py
-├── frontend/
-│   ├── .env.example, .gitignore, index.html
-│   ├── package.json, package-lock.json, vite.config.js, eslint.config.js
-│   ├── tests/browser.js, sim.test.js
-│   └── src/
-│       ├── main.jsx, App.jsx           entry and mission state
-│       ├── api/client.js               HTTP calls and result checks
-│       ├── components/
-│       │   ├── BuildingLayer.jsx, CityScene.jsx, DroneModel.jsx
-│       │   ├── RouteVisualization.jsx, WeatherLayer.jsx
-│       │   └── MetricsDashboard.jsx, MissionControls.jsx, OptimizationPanel.jsx
-│       ├── data/missionPresets.js
-│       ├── hooks/useClock.js, useOptimizationJob.js
-│       ├── styles/app.css
-│       └── utils/demoCity.js, geo.js, sim.js
-└── docs/screenshots/
+Pydantic validates request fields, numeric ranges and coordinate shapes. The API rejects unknown fields and checks bounds before accepting a job. CORS allows browser requests from localhost and 127.0.0.1 on ports 5173 and 4173. There are no accounts, access controls or rate limits. Keep the service on loopback.
+
+### Testing
+
+From `backend/` with the virtual environment active, check dependencies and run the API and simulation tests.
+
+```sh
+python -m pip check
+python -m pytest app/tests -q
 ```
 
-## Verification
+From `frontend/`, run linting and the weather and playback tests. Use `npm.cmd` in PowerShell if script execution is restricted.
 
-- In the activated backend run `python -m pip check` and `python -m pytest app/tests -q`.
-- In frontend run `npm run lint`, `npm test`, `npm audit` and `npm run build`. Use `npm run preview -- --host 127.0.0.1` for [production preview](http://127.0.0.1:4173).
-- With both development servers running and Google Chrome installed, run `npm run smoke` from frontend. This creates real jobs, checks JSON download, changes wind, replans, checks mobile width and refreshes the screenshots.
+```sh
+npm run lint
+npm test
+```
 
-## Troubleshooting
+With both development servers running, run the Chrome test from `frontend/`. It submits real jobs, checks the JSON download, changes wind, replans, checks mobile page width and **overwrites the two gallery screenshots**.
 
-| Symptom | Action |
+```sh
+npm run smoke
+```
+
+### Production build and local preview
+
+From `frontend/`, build the static files in `dist/` and serve the [local preview](http://127.0.0.1:4173). Keep the API running separately.
+
+```sh
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+### Troubleshooting
+
+| Symptom | What to check |
 |---|---|
-| PowerShell blocks activation | Use ` .\.venv\Scripts\python.exe` in place of python in backend commands and npm.cmd in frontend. |
-| Missing package or native wheel | Check Python 3.14 and the selected interpreter. Use the project .venv and reinstall requirements. Use npm ci for frontend lockfile mismatches after restoring matching manifests. |
-| Offline banner or expired IDs | Check health, API origin and ports. Reload the page after a restart. The local preview cannot optimize. |
-| No feasible route | Check endpoints, clearance, altitude and battery. The model rejects wind above 12 m/s and required airspeed above 15 m/s. |
-| Blank city or slow first load | Enable WebGL and hardware acceleration. The 3D and chart dependencies produce a large initial bundle. |
-| Failed output save | Check API logs and write permission for backend/output. No database connection is involved. |
+| Offline preview | Check API health and the configured origin. The synthetic preview works offline, but optimization requires the API. |
+| Missing environment or job | Restarting the API clears its memory. Reload the dashboard and submit a new mission. |
+| No feasible route | Review the baseline reasons, endpoint locations, clearance, altitude and reserve. The model rejects wind above 12 m/s and required airspeed above 15 m/s. |
+| Blank 3D view | Check WebGL support and browser hardware acceleration. |
+| Failed job | Inspect the API terminal and check write access to `backend/output/`. |
 
-## Future improvements
+## Future scope and credits
 
-Bound in-memory job retention, add cancellation and queue limits, split visualization bundles, and validate estimates against independent simulation datasets. Add access controls before any shared deployment.
+### Proposed enhancements
 
-## Screenshots
+- Add job cancellation, queue limits and expiry for in-memory results.
+- Load visualization modules on demand to reduce the initial JavaScript download.
+- Compare segment energy estimates with independent simulation datasets.
 
-Captured from the local application in Chrome. The results run uses three generations.
+### Author and contributors
 
-| Mission dashboard | Optimized routes and analytics |
-|---|---|
-| ![Mission dashboard](docs/screenshots/dashboard.png) | ![Optimization result](docs/screenshots/results.png) |
+**[Haitik Gadhiya](https://github.com/haitikgadhiya)** · [Repository contributors](https://github.com/haitikgadhiya/AeroRoute-AI/graphs/contributors)
 
+### Acknowledgements
+
+Thanks to the maintainers of pymoo for the NSGA-II implementation, Shapely for geometry operations, FastAPI for the API framework, and Three.js and React Three Fiber for the interactive city.
